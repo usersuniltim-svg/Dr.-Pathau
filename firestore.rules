@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isVerified() { return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com'); }
+
+    // --- Validation Blueprints ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'role', 'onboardingComplete', 'updatedAt'])
+        && data.id == request.auth.uid
+        && data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 100
+        && data.role == 'patient'
+        && data.onboardingComplete is bool
+        && (!('phoneVerified' in data) || data.phoneVerified is bool)
+        && data.phone is string && data.phone.matches('^\\+?[1-9]\\d{1,14}$')
+        && (!('age' in data) || data.age is number)
+        && (!('dob' in data) || data.dob is string)
+        && (!('sex' in data) || data.sex is string)
+        && (!('bloodGroup' in data) || (data.bloodGroup is string && data.bloodGroup.size() <= 10))
+        && (!('emergencyContact' in data) || (data.emergencyContact is map && (!('name' in data.emergencyContact) || data.emergencyContact.name is string)));
+    }
+
+    function isValidReminder(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'dosage', 'time', 'taken', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 8
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() <= 200
+        && data.name.size() > 0
+        && data.dosage is string && data.dosage.size() <= 100
+        && data.time is string && data.time.size() <= 20
+        && data.taken is bool
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'date', 'type', 'category', 'createdAt', 'updatedAt'])
+        && data.keys().size() >= 8
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && data.title.size() > 0
+        && data.date is string && data.date.size() <= 20
+        && (data.type == 'public' || data.type == 'personal')
+        && (data.category in ['health_day', 'appointment', 'medication', 'cycle', 'alert', 'vaccination'])
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPrescription(data) {
+      return data.keys().hasAll(['userId', 'title', 'medicines', 'processedAt', 'status'])
+        && data.keys().size() == 5
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && data.medicines is list && data.medicines.size() <= 50
+        && data.processedAt == request.time
+        && data.status == 'digitized';
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['doctorId', 'doctorName', 'userId', 'userName', 'status', 'fee', 'type'])
+        && data.userId == request.auth.uid
+        && data.doctorId is number
+        && data.doctorName is string
+        && data.userName is string
+        && data.status == 'pending'
+        && data.fee is number
+        && (data.type == 'tele' || data.type == 'home');
+    }
+
+    function isValidNursingBooking(data) {
+      return data.keys().hasAll(['userId', 'userName', 'nurseId', 'nurseName', 'location', 'duration', 'status', 'createdAt', 'totalFee'])
+        && data.userId == request.auth.uid
+        && data.userName is string && data.userName.size() <= 200
+        && data.nurseId is number
+        && data.nurseName is string && data.nurseName.size() <= 200
+        && data.location is string && data.location.size() <= 500
+        && data.duration is string && data.duration.size() <= 50
+        && data.status == 'pending'
+        && data.createdAt == request.time
+        && data.totalFee is number;
+    }
+
+    // --- Collection Rules ---
+
+    match /prescriptions/{prescriptionId} {
+      allow create: if isVerified() && isValidPrescription(incoming()); 
+      allow get, list: if isVerified() && resource.data.userId == request.auth.uid;
+      allow delete: if isVerified() && resource.data.userId == request.auth.uid;
+    }
+
+    match /appointments/{appointmentId} {
+      allow create: if isVerified() && isValidAppointment(incoming());
+      allow get, list: if isVerified() && resource.data.userId == request.auth.uid;
+    }
+
+    match /nursing_bookings/{bookingId} {
+      allow create: if isVerified() && isValidNursingBooking(incoming());
+      allow get, list: if isVerified() && resource.data.userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming()) && isValidId(userId);
+      allow update: if isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().updatedAt == request.time;
+
+      match /reminders/{reminderId} {
+        allow get: if isVerified() && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId); 
+        allow create: if isVerified() && isOwner(userId) && isValidReminder(incoming()) && isValidId(reminderId);
+        allow update: if (
+          isVerified() && 
+          isOwner(userId) &&
+          (
+            // Action: Toggle taken state
+            (incoming().diff(existing()).affectedKeys().hasOnly(['taken', 'updatedAt']) && incoming().taken is bool) ||
+            // Action: Full Edit
+            (incoming().diff(existing()).affectedKeys().hasAny(['name', 'dosage', 'time', 'updatedAt']))
+          ) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time
+        );
+        allow delete: if isVerified() && isOwner(userId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isVerified() && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId);
+        allow create: if isVerified() && isOwner(userId) && isValidCalendarEvent(incoming()) && isValidId(eventId);
+        allow update: if (
+          isVerified() && 
+          isOwner(userId) &&
+          incoming().diff(existing()).affectedKeys().hasAny(['title', 'date', 'time', 'status', 'description', 'updatedAt', 'location']) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time
+        );
+        allow delete: if isVerified() && isOwner(userId);
+      }
+    }
+
+    match /doctors/{doctorId} {
+      allow get, list: if isVerified();
+      allow write: if false;
+    }
+
+    match /master_calendar/{eventId} {
+      allow list: if isVerified() && resource.data.type == 'public';
+      allow get: if isVerified();
+      allow write: if false; 
+    }
+  }
+}
