@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, LogIn, Mail, Smartphone, ChevronLeft, Loader2, User, Lock } from 'lucide-react';
+import { X, LogIn, Mail, ChevronLeft, Loader2, User, Lock } from 'lucide-react';
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../lib/firebase';
 
 interface LoginModalProps {
