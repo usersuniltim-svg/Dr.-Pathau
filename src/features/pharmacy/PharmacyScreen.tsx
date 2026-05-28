@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { ShoppingBag, Search, Plus, Trash2, ChevronRight, MapPin, X, Minus, CreditCard, Camera, Upload, Loader2, FileText } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -118,11 +118,14 @@ export default function PharmacyScreen() {
     { id: 10, name: 'Baby Lotion', category: 'Baby Care', brand: 'Johnson\'s', price: 850, img: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&q=80&w=200' },
   ];
 
-  const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    p.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.toLowerCase();
+    return products.filter(p =>
+      p.name.toLowerCase().includes(query) ||
+      p.brand.toLowerCase().includes(query) ||
+      p.category.toLowerCase().includes(query)
+    );
+  }, [products, searchQuery]);
 
   return (
     <div className="p-5 flex flex-col gap-8 relative min-h-screen">
