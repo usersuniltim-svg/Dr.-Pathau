@@ -1,0 +1,10 @@
+🧪 [testing improvement description] Add tests for getRelativeTime utility
+
+🎯 **What:** Added unit tests for `getRelativeTime` and `formatDate` utility functions in `src/utils/date.ts` which lacked test coverage, specifically focusing on deterministic testing of relative time strings.
+
+📊 **Coverage:**
+- Tested `formatDate` with default 'LL' formatting and custom formats.
+- Tested `getRelativeTime` extensively by mocking the system time using Vitest's `vi.useFakeTimers()`.
+- Covered scenarios for "a few seconds ago", "a minute ago", "an hour ago", "a day ago", and future relative times ("in a few seconds").
+
+✨ **Result:** Increased code confidence with deterministic time-based unit tests for the date utility file, enabling safer refactoring in the future.
