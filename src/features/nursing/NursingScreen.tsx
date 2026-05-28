@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { HeartPulse, ChevronLeft, MapPin, Clock, Star, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
+import { HeartPulse, ChevronLeft, MapPin, Star, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useAuthStore } from '../../store/useAuthStore';
 import LoginModal from '../../components/LoginModal';
