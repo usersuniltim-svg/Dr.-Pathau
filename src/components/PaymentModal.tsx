@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ShieldCheck, CreditCard } from 'lucide-react';
+import { ShieldCheck, CreditCard } from 'lucide-react';
 
 interface PaymentModalProps {
   isOpen: boolean;
