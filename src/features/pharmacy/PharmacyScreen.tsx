@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ShoppingBag, Search, Plus, Trash2, ChevronRight, MapPin, X, Minus, CreditCard, Camera, Upload, Loader2, FileText } from 'lucide-react';
+import { ShoppingBag, Search, Plus, Trash2, ChevronRight, MapPin, X, Minus, Camera, Upload, Loader2, FileText } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import LoginModal from '../../components/LoginModal';
