@@ -1,0 +1,3 @@
+🎯 **What:** The testing gap addressed: The date utility file (`src/utils/date.ts`) had no associated test cases despite being a wrapper around dayjs.
+📊 **Coverage:** What scenarios are now tested: `formatDate` has been tested for parsing default and custom formats from both string and `Date` variables. `getRelativeTime` has been tested for output determinism via `vi.useFakeTimers()` for both string and `Date` variables.
+✨ **Result:** The improvement in test coverage: A full testing suite with 5 solid cases added and `vitest` suite properly wired to `npm test` script.
