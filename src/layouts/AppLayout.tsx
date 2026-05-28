@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Home, Stethoscope, Bell, ShoppingBag, ClipboardList, AlertCircle, Loader2 } from 'lucide-react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { clsx } from 'clsx';
 import { auth, resendVerificationEmail } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 export default function AppLayout() {
   const location = useLocation();
@@ -77,7 +72,7 @@ export default function AppLayout() {
             <Link
               key={item.path}
               to={item.path}
-              className={cn(
+              className={clsx(
                 "flex flex-col items-center justify-center gap-1 transition-all duration-200 w-16",
                 isActive ? "text-blue-600 scale-110" : "text-slate-400 hover:text-slate-600"
               )}
