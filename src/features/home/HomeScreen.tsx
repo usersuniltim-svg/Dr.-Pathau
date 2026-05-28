@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Stethoscope, HeartPulse, FlaskConical, ChevronRight, Bell, Calendar, Pill } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -30,16 +30,18 @@ export default function HomeScreen() {
     { id: 'lab', title: 'Book Lab Test', icon: FlaskConical, color: 'bg-amber-50 text-amber-600', path: '/records' },
   ];
 
-  const upcomingReminders = medicines
-    .filter(m => !m.taken)
-    .slice(0, 2)
-    .map(m => ({
-      id: m.id,
-      title: m.name,
-      time: m.time,
-      type: 'Medication',
-      status: 'Upcoming'
-    }));
+  const upcomingReminders = useMemo(() => {
+    return medicines
+      .filter(m => !m.taken)
+      .slice(0, 2)
+      .map(m => ({
+        id: m.id,
+        title: m.name,
+        time: m.time,
+        type: 'Medication',
+        status: 'Upcoming'
+      }));
+  }, [medicines]);
 
   return (
     <div className="p-5 flex flex-col gap-8">
