@@ -12,7 +12,6 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
-import dayjs from '../utils/date';
 import { CalendarEvent } from '../types';
 
 interface CalendarState {
