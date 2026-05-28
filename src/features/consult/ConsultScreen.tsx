@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Filter, Star, Clock, MapPin, ChevronLeft, ChevronRight, Stethoscope, Smartphone, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -8,6 +8,43 @@ import { useAuthStore } from '../../store/useAuthStore';
 import LoginModal from '../../components/LoginModal';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
+
+const specialties = ['All', 'General', 'Dental', 'Child', 'Skin', 'Eye', 'Heart'];
+
+const doctors = [
+    { id: 1, name: 'Dr. Binod Shrestha', specialty: 'General Physician', exp: '12 Yrs', rating: 4.8, fee: 800, available: true, bio: 'Expert in primary care with over 12 years of experience in internal medicine.', types: ['tele', 'home'] },
+    { id: 2, name: 'Dr. Sarala Thapa', specialty: 'Gynecologist', exp: '8 Yrs', rating: 4.9, fee: 1200, available: false, bio: 'Specialist in womens health and maternity care.', types: ['tele'] },
+    { id: 3, name: 'Dr. Ramesh Karki', specialty: 'Cardiologist', exp: '15 Yrs', rating: 4.7, fee: 1500, available: true, bio: 'Experienced in treating complex heart conditions and preventative cardiology.', types: ['tele'] },
+    { id: 4, name: 'Dr. Nira Acharya', specialty: 'Dentist', exp: '10 Yrs', rating: 4.8, fee: 1000, available: true, bio: 'Specialist in cosmetic dentistry and orthodontics.', types: ['home'] },
+    { id: 5, name: 'Dr. Pratap Shah', specialty: 'Skin Specialist', exp: '14 Yrs', rating: 4.9, fee: 1100, available: true, bio: 'Expert in dermatology and skin rejuvenation.', types: ['tele', 'home'] },
+  ];
+
+const symptomMapping: Record<string, string> = {
+    'headache': 'General',
+    'fever': 'General',
+    'cold': 'General',
+    'cough': 'General',
+    'tooth': 'Dental',
+    'gum': 'Dental',
+    'heart': 'Heart',
+    'chest': 'Heart',
+    'skin': 'Skin',
+    'rash': 'Skin',
+    'baby': 'Child',
+    'child': 'Child',
+    'eye': 'Eye',
+    'vision': 'Eye'
+  };
+
+const specialtyMap: Record<string, string> = {
+  'General Physician': 'General',
+  'Gynecologist': 'General',
+  'Cardiologist': 'Heart',
+  'Dentist': 'Dental',
+  'Skin Specialist': 'Skin',
+  'Child Specialist': 'Child',
+  'Ophthalmologist': 'Eye'
+};
 
 export default function ConsultScreen() {
   const [activeSpecialty, setActiveSpecialty] = useState('All');
@@ -53,32 +90,7 @@ export default function ConsultScreen() {
     }
   };
 
-  const specialties = ['All', 'General', 'Dental', 'Child', 'Skin', 'Eye', 'Heart'];
   
-  const doctors = [
-    { id: 1, name: 'Dr. Binod Shrestha', specialty: 'General Physician', exp: '12 Yrs', rating: 4.8, fee: 800, available: true, bio: 'Expert in primary care with over 12 years of experience in internal medicine.', types: ['tele', 'home'] },
-    { id: 2, name: 'Dr. Sarala Thapa', specialty: 'Gynecologist', exp: '8 Yrs', rating: 4.9, fee: 1200, available: false, bio: 'Specialist in womens health and maternity care.', types: ['tele'] },
-    { id: 3, name: 'Dr. Ramesh Karki', specialty: 'Cardiologist', exp: '15 Yrs', rating: 4.7, fee: 1500, available: true, bio: 'Experienced in treating complex heart conditions and preventative cardiology.', types: ['tele'] },
-    { id: 4, name: 'Dr. Nira Acharya', specialty: 'Dentist', exp: '10 Yrs', rating: 4.8, fee: 1000, available: true, bio: 'Specialist in cosmetic dentistry and orthodontics.', types: ['home'] },
-    { id: 5, name: 'Dr. Pratap Shah', specialty: 'Skin Specialist', exp: '14 Yrs', rating: 4.9, fee: 1100, available: true, bio: 'Expert in dermatology and skin rejuvenation.', types: ['tele', 'home'] },
-  ];
-
-  const symptomMapping: Record<string, string> = {
-    'headache': 'General',
-    'fever': 'General',
-    'cold': 'General',
-    'cough': 'General',
-    'tooth': 'Dental',
-    'gum': 'Dental',
-    'heart': 'Heart',
-    'chest': 'Heart',
-    'skin': 'Skin',
-    'rash': 'Skin',
-    'baby': 'Child',
-    'child': 'Child',
-    'eye': 'Eye',
-    'vision': 'Eye'
-  };
 
   const handleSymptomAnalysis = () => {
     const text = symptomText.toLowerCase();
@@ -95,23 +107,13 @@ export default function ConsultScreen() {
     setConsultMode('specialty');
   };
 
-  const filteredDoctors = doctors.filter(doc => {
+  const filteredDoctors = useMemo(() => doctors.filter(doc => {
     // Filter by type first
     if (consultType && !doc.types.includes(consultType)) return false;
     
     if (activeSpecialty === 'All') return true;
-    // Map specialist names to category names
-    const specialtyMap: Record<string, string> = {
-      'General Physician': 'General',
-      'Gynecologist': 'General',
-      'Cardiologist': 'Heart',
-      'Dentist': 'Dental',
-      'Skin Specialist': 'Skin',
-      'Child Specialist': 'Child',
-      'Ophthalmologist': 'Eye'
-    };
     return specialtyMap[doc.specialty] === activeSpecialty;
-  });
+  }), [consultType, activeSpecialty]);
 
   return (
     <div className="p-5 flex flex-col gap-6 relative min-h-screen">
