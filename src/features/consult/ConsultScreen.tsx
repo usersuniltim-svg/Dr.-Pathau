@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Filter, Star, Clock, MapPin, ChevronLeft, ChevronRight, Stethoscope, Smartphone, Loader2 } from 'lucide-react';
+import { Search, Filter, Star, Clock, MapPin, ChevronLeft, ChevronRight, Smartphone, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import dayjs from '../../utils/date';
