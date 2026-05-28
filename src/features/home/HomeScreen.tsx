@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Stethoscope, HeartPulse, FlaskConical, ChevronRight, Bell, Calendar, Pill } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -17,9 +17,11 @@ export default function HomeScreen() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   // Get next upcoming event
-  const upcomingEvents = events
-    .filter(e => dayjs(e.date).isAfter(dayjs().subtract(1, 'day')))
-    .sort((a, b) => dayjs(a.date).diff(dayjs(b.date)));
+  const upcomingEvents = useMemo(() => {
+    return events
+      .filter(e => dayjs(e.date).isAfter(dayjs().subtract(1, 'day')))
+      .sort((a, b) => dayjs(a.date).diff(dayjs(b.date)));
+  }, [events]);
 
   const nextEvent = upcomingEvents[0];
   
