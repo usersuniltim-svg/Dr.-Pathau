@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Pill, Plus, Clock, CheckCircle2, Trash2, X, Bell, ChevronRight, AlertCircle, Loader2, Calendar } from 'lucide-react';
+import { Pill, Plus, Clock, CheckCircle2, Trash2, X, ChevronRight, AlertCircle, Loader2, Calendar } from 'lucide-react';
 import { useReminderStore } from '../../store/useReminderStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { clsx } from 'clsx';
