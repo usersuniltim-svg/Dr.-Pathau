@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { User as UserIcon, Calendar, Heart, ShieldCheck, ArrowLeft, Mail, Phone, ChevronRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
