@@ -125,7 +125,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-async function testConnection() {
+export async function testConnection() {
   // Check if we are using placeholder values from a remix
   const isPlaceholder = firebaseConfig.projectId.includes('remixed-') || firebaseConfig.apiKey.includes('remixed-');
   
