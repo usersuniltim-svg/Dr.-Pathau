@@ -64,6 +64,7 @@ export default function CalendarComponent({
   } as any));
 
   const allEvents = [...events, ...globalEvents, ...reminderEvents];
+  const selectedDateEvents = React.useMemo(() => allEvents.filter(e => dayjs(e.date).isSame(selectedDate, 'day')), [allEvents, selectedDate]);
 
   const calendarDays = [];
   const totalDaysInMonth = endOfMonth.date();
@@ -187,8 +188,8 @@ export default function CalendarComponent({
               </div>
             ) : (
               <AnimatePresence mode="popLayout">
-                {allEvents.filter(e => dayjs(e.date).isSame(selectedDate, 'day')).length > 0 ? (
-                  allEvents.filter(e => dayjs(e.date).isSame(selectedDate, 'day')).map((event) => (
+                {selectedDateEvents.length > 0 ? (
+                  selectedDateEvents.map((event) => (
                     <motion.div
                       key={event.id}
                       layout
