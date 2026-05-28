@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ChevronLeft, 
@@ -50,20 +50,22 @@ export default function CalendarComponent({
   const prevMonth = () => setCurrentDate(currentDate.subtract(1, 'month'));
   const nextMonth = () => setCurrentDate(currentDate.add(1, 'month'));
 
-  // Virtual events from reminders (daily)
-  const reminderEvents: CalendarEvent[] = medicines.map(m => ({
-    id: `reminder-${m.id}`,
-    title: `${m.name} (${m.dosage})`,
-    date: selectedDate.format('YYYY-MM-DD'), 
-    time: m.time,
-    type: 'personal',
-    category: 'medication' as const,
-    status: m.taken ? 'completed' : 'pending' as const,
-    isReminder: true,
-    reminderId: m.id
-  } as any));
+  const allEvents = useMemo(() => {
+    // Virtual events from reminders (daily)
+    const reminderEvents: CalendarEvent[] = medicines.map(m => ({
+      id: `reminder-${m.id}`,
+      title: `${m.name} (${m.dosage})`,
+      date: selectedDate.format('YYYY-MM-DD'),
+      time: m.time,
+      type: 'personal',
+      category: 'medication' as const,
+      status: m.taken ? 'completed' : 'pending' as const,
+      isReminder: true,
+      reminderId: m.id
+    } as any));
 
-  const allEvents = [...events, ...globalEvents, ...reminderEvents];
+    return [...events, ...globalEvents, ...reminderEvents];
+  }, [events, globalEvents, medicines, selectedDate]);
 
   const calendarDays = [];
   const totalDaysInMonth = endOfMonth.date();
