@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { User, ClipboardList, LogIn, LogOut, Heart, HelpCircle, MessageSquare, Shield, X, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
