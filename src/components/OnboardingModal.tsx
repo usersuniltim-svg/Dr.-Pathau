@@ -110,7 +110,6 @@ export default function OnboardingModal() {
     setGeneratedOtp(newOtp);
     
     // In a real app, this would call a backend to send SMS
-    console.log(`[DR.Pathao] OTP for ${formData.phone}: ${newOtp}`);
     
     setStep('otp');
   };
