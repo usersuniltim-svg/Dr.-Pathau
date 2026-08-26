@@ -7,7 +7,6 @@ const api = axios.create({
   },
 });
 
-// Request Interceptor for JWT
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('auth_token');
   if (token) {
