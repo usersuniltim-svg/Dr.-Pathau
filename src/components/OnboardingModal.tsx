@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { User as UserIcon, Calendar, Heart, ShieldCheck, ArrowRight, Loader2, Phone, MapPin, X, MessageSquare, CheckCircle2, AlertCircle } from 'lucide-react';
+import { User as UserIcon, Heart, ShieldCheck, ArrowRight, Loader2, Phone, MapPin, X, MessageSquare, CheckCircle2, AlertCircle } from 'lucide-react';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import dayjs from '../utils/date';
-import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useAuthStore } from '../store/useAuthStore';
 
 type Step = 'profile' | 'otp' | 'success';
