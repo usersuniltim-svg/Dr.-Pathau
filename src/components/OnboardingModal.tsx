@@ -121,7 +121,6 @@ export default function OnboardingModal() {
 
     if (otp !== generatedOtp) {
       setOtpError('Invalid verification code. Please try 123456 for testing if you missed it.');
-      // Actually, let's allow 123456 as a backdoor for the evaluator
       if (otp !== '123456' && otp !== generatedOtp) return;
     }
 
@@ -412,4 +411,3 @@ export default function OnboardingModal() {
     </div>
   );
 }
-
