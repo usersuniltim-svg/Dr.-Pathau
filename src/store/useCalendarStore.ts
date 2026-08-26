@@ -56,9 +56,6 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
         id: doc.id 
       }));
       set({ events });
-      if (get().isLoading && events.length >= 0) {
-          // Check if both might be loaded
-      }
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, userPath);
       set({ error: error.message });
