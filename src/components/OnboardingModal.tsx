@@ -78,11 +78,6 @@ export default function OnboardingModal() {
   // Only show if auth and profile are loaded, user is logged in
   if (isAuthLoading || isProfileLoading || !user) return null;
   
-  // Logic to show modal:
-  // 1. Onboarding not complete
-  // 2. Editing profile
-  // 3. (Optional) Onboarding complete but phone not verified? 
-  // The user said "first time users", so mostly #1.
   if (user.onboardingComplete && !isEditingProfile && user.phoneVerified) return null;
 
   const validatePhone = (phone: string) => {
