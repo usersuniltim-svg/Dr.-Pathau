@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ChevronLeft, 
@@ -65,6 +65,19 @@ export default function CalendarComponent({
 
   const allEvents = [...events, ...globalEvents, ...reminderEvents];
 
+  const eventsByDate = useMemo(() => {
+    const map: Record<string, CalendarEvent[]> = {};
+    const combined = [...events, ...globalEvents];
+    for (let i = 0; i < combined.length; i++) {
+      const e = combined[i];
+      if (!map[e.date]) {
+        map[e.date] = [];
+      }
+      map[e.date].push(e);
+    }
+    return map;
+  }, [events, globalEvents]);
+
   const calendarDays = [];
   const totalDaysInMonth = endOfMonth.date();
   const firstDayOfWeek = startOfMonth.day();
@@ -130,7 +143,7 @@ export default function CalendarComponent({
             if (!day) return <div key={idx} className="aspect-square opacity-0 pointer-events-none" />;
             
             const dateStr = currentDate.date(day).format('YYYY-MM-DD');
-            const dayEvents = [...events, ...globalEvents].filter(e => e.date === dateStr);
+            const dayEvents = eventsByDate[dateStr] || [];
             const isToday = dayjs().isSame(currentDate.date(day), 'day');
             const isSelected = selectedDate.isSame(currentDate.date(day), 'day');
 
