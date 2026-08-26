@@ -84,7 +84,7 @@ export const useReminderStore = create<ReminderState>((set, get) => ({
     const user = auth.currentUser;
     if (!user) return;
 
-    const id = Math.random().toString(36).substring(2, 9);
+    const id = crypto.randomUUID();
     const path = `users/${user.uid}/reminders/${id}`;
     
     try {
