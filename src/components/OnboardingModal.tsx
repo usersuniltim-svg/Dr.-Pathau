@@ -55,9 +55,6 @@ export default function OnboardingModal() {
         }
       }
 
-      // If phone is already verified but onboarding isn't complete, start at profile
-      // But if profile is done but phone isn't verified, we might need to handle that.
-      // For now, if they are here, they start at profile or editing.
       if (!user.onboardingComplete) {
         setStep('profile');
       }
@@ -412,4 +409,3 @@ export default function OnboardingModal() {
     </div>
   );
 }
-
